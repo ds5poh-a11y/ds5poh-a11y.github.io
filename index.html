@@ -16,23 +16,50 @@ h1{font-size:clamp(42px,8vw,86px);line-height:.98;margin:16px 0;text-transform:u
 .game:hover{transform:translateY(-5px);border-color:var(--cyan);box-shadow:0 20px 60px #00cfff22}
 .art{height:155px;border-radius:14px;display:grid;place-items:center;font-size:78px;background:radial-gradient(circle,#285777,#101c33 68%);margin-bottom:22px;text-shadow:0 0 30px #47dfff}
 .tag{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:900}h3{font-size:26px;margin:8px 0}.desc{color:#a6b9ca;line-height:1.6;font-size:14px;min-height:45px}
-.play{display:inline-block;margin-top:18px;padding:12px 18px;border-radius:10px;background:linear-gradient(100deg,#27c8e8,#7776ff);color:#06111e;text-decoration:none;font-weight:950;letter-spacing:1px}
+.play{display:inline-block;margin-top:18px;padding:12px 18px;border:0;border-radius:10px;background:linear-gradient(100deg,#27c8e8,#7776ff);color:#06111e;text-decoration:none;font-weight:950;letter-spacing:1px;cursor:pointer;font-size:14px}
 .soon{border-style:dashed;background:#0c1423aa;display:grid;place-items:center;text-align:center;min-height:340px;color:#8ba2b8}.soon strong{display:block;color:#d8e8f5;font-size:19px;margin:12px}
+#game-screen{display:none;margin-top:36px;border:1px solid #31516d;border-radius:18px;overflow:hidden;background:#050a13;box-shadow:0 20px 70px #0008}
+.gamebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#101e31;border-bottom:1px solid #31516d}
+.gamebar strong{letter-spacing:2px;color:var(--cyan)}.home{border:1px solid #4a7592;background:#142b43;color:#eafaff;border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer}
+#game-frame{display:block;width:100%;height:min(82vh,900px);min-height:600px;border:0;background:#050a13}
 footer{margin-top:85px;padding:25px 5vw;border-top:1px solid #22374d;color:#70869b;font-size:11px;letter-spacing:2px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:600px){main{margin:45px auto}header{padding:18px 5vw}.section{margin-top:42px}}
+@media(max-width:600px){main{margin:45px auto}header{padding:18px 5vw}header span{font-size:9px}.section{margin-top:42px}#game-frame{height:78vh;min-height:560px}}
 </style>
 </head>
 <body>
 <header><div class="logo">PLAYER ONE</div><span>PERSONAL ARCADE · EST. 2026</span></header>
 <main>
+<div id="library">
 <div class="eyebrow">WELCOME TO YOUR ARCADE</div>
 <h1>MY GAME<br><span style="color:var(--cyan)">ZONE.</span></h1>
 <p class="intro">A home for games built by me. Pick a game, jump in, and have fun. New adventures will appear here as they are created.</p>
 <div class="section"><h2>GAME LIBRARY</h2><div class="count">01 GAME AVAILABLE</div></div>
 <div class="games">
-<article class="game"><div class="art">🤖⚡</div><div class="tag">ACTION · MECH COMBAT</div><h3>MECH WARS</h3><p class="desc">Choose your mech, battle the CPU, unleash powerful special attacks and conquer the campaign.</p><a class="play" href="./mech-wars.html">▶ PLAY NOW</a></article>
+<article class="game"><div class="art">🤖⚡</div><div class="tag">ACTION · MECH COMBAT</div><h3>MECH WARS</h3><p class="desc">Choose your mech, battle the CPU, unleash powerful special attacks and conquer the campaign.</p><button class="play" onclick="launchGame('mech-wars.html','MECH WARS')">▶ PLAY HERE</button></article>
 <article class="game soon"><div><div style="font-size:48px">＋</div><strong>NEXT GAME</strong><span>COMING SOON</span></div></article>
 </div>
+</div>
+<section id="game-screen" aria-label="Game player">
+<div class="gamebar"><strong id="game-title">GAME</strong><button class="home" onclick="returnHome()">⌂ BACK TO ARCADE</button></div>
+<iframe id="game-frame" title="Game window" allow="fullscreen; autoplay; gamepad"></iframe>
+</section>
 </main>
 <footer><span>BUILT BY PLAYER ONE</span><span>MORE GAMES. MORE FUN.</span></footer>
+<script>
+function launchGame(file,title){
+  document.getElementById('library').style.display='none';
+  document.getElementById('game-screen').style.display='block';
+  document.getElementById('game-title').textContent=title;
+  const frame=document.getElementById('game-frame');
+  frame.src=file;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function returnHome(){
+  const frame=document.getElementById('game-frame');
+  frame.src='about:blank';
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('library').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
 </body></html>
