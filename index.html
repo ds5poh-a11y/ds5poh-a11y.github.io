@@ -20,7 +20,7 @@ h1{font-size:clamp(42px,8vw,86px);line-height:.98;margin:16px 0;text-transform:u
 .soon{border-style:dashed;background:#0c1423aa;display:grid;place-items:center;text-align:center;min-height:340px;color:#8ba2b8}.soon strong{display:block;color:#d8e8f5;font-size:19px;margin:12px}
 #game-screen{display:none;margin-top:36px;border:1px solid #31516d;border-radius:18px;overflow:hidden;background:#050a13;box-shadow:0 20px 70px #0008}
 .gamebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#101e31;border-bottom:1px solid #31516d}
-.gamebar strong{letter-spacing:2px;color:var(--cyan)}.home{border:1px solid #4a7592;background:#142b43;color:#eafaff;border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer}
+.gamebar strong{letter-spacing:2px;color:var(--cyan)}.home,.fullscreen{border:1px solid #4a7592;background:#142b43;color:#eafaff;border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer}.bar-actions{display:flex;gap:8px;align-items:center}
 #game-frame{display:block;width:100%;height:min(82vh,900px);min-height:600px;border:0;background:#050a13}
 footer{margin-top:85px;padding:25px 5vw;border-top:1px solid #22374d;color:#70869b;font-size:11px;letter-spacing:2px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:600px){main{margin:45px auto}header{padding:18px 5vw}header span{font-size:9px}.section{margin-top:42px}#game-frame{height:78vh;min-height:560px}}
@@ -40,7 +40,7 @@ footer{margin-top:85px;padding:25px 5vw;border-top:1px solid #22374d;color:#7086
 </div>
 </div>
 <section id="game-screen" aria-label="Game player">
-<div class="gamebar"><strong id="game-title">GAME</strong><button class="home" onclick="returnHome()">⌂ BACK TO ARCADE</button></div>
+<div class="gamebar"><strong id="game-title">GAME</strong><div class="bar-actions"><button class="fullscreen" onclick="toggleFullscreen()">⛶ FULL SCREEN</button><button class="home" onclick="returnHome()">⌂ BACK TO ARCADE</button></div></div>
 <iframe id="game-frame" title="Game window" allow="fullscreen; autoplay; gamepad"></iframe>
 </section>
 </main>
@@ -54,7 +54,7 @@ function launchGame(file,title){
   frame.src=file;
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function returnHome(){
+function toggleFullscreen(){\n  const screen=document.getElementById("game-screen");\n  if(!document.fullscreenElement){screen.requestFullscreen?.();}else{document.exitFullscreen?.();}\n}\nfunction returnHome(){
   const frame=document.getElementById('game-frame');
   frame.src='about:blank';
   document.getElementById('game-screen').style.display='none';
