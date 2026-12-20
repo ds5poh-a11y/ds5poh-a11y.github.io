@@ -25,9 +25,9 @@
     button:focus-visible { outline:3px solid #edc22e; outline-offset:3px; }
     .board { position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
       padding:10px; background:var(--board); border-radius:7px; touch-action:none; }
-    .cell { aspect-ratio:1; display:grid; place-items:center; border-radius:5px; background:var(--empty);
+    .cell { aspect-ratio:1; display:grid; place-items:center; border-radius:5px; background:var(--empty); animation:tile-in .16s ease-out;
       font-size:clamp(24px,7vw,42px); font-weight:800; letter-spacing:-1px; }
-    .v0 { color:transparent; }
+    .v0 { color:transparent; animation:none; }\n    @keyframes tile-in { from { transform:scale(.82); opacity:.45; } to { transform:scale(1); opacity:1; } }\n    .merge-pop { animation:merge-pop .36s cubic-bezier(.2,1.5,.4,1); }\n    @keyframes merge-pop { 0%{transform:scale(.75)} 55%{transform:scale(1.16)} 100%{transform:scale(1)} }
     .v2 { background:#eee4da; } .v4 { background:#ede0c8; }
     .v8 { background:#f2b179; color:#fff; } .v16 { background:#f59563; color:#fff; }
     .v32 { background:#f67c5f; color:#fff; } .v64 { background:#f65e3b; color:#fff; }
@@ -52,10 +52,10 @@
     </header>
     <section class="intro">
       <p><strong>숫자를 합쳐 2048을 만들어 보세요!</strong><br>방향키 또는 스와이프로 타일을 움직여요.</p>
-      <button id="newGame">새 게임</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button id="undo">↶ 되돌리기</button><button id="sound">🔊 사운드 ON</button><button id="newGame">새 게임</button></div>
     </section>
     <div class="board" id="board" role="grid" aria-label="2048 게임판"></div>
-    <div class="status" id="status" aria-live="polite"></div>
+    <div class="status" id="status" aria-live="polite"></div><div id="combo" style="min-height:30px;text-align:center;font-weight:900;color:#edc53f;font-size:18px"></div>
     <p class="hint"><strong>게임 방법</strong><br>같은 숫자 타일 두 개를 합치면 값이 두 배가 됩니다. 한 번 움직일 때마다 새로운 타일이 나타납니다. 2048에 도전해 보세요!</p>
   </main>
 <script>
@@ -64,7 +64,7 @@
   const scoreEl = document.getElementById('score');
   const bestEl = document.getElementById('best');
   const statusEl = document.getElementById('status');
-  let grid, score, best = Number(localStorage.getItem('2048-best') || 0), won, over;
+  let grid, score, best = Number(localStorage.getItem('neon2048best') || localStorage.getItem('2048-best') || 0), won, over;\n  let combo=0,lastMerge=0,undoState=null,soundOn=true;\n  const comboEl=document.getElementById('combo');\n  function beep(freq=520){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type='sine';g.gain.value=.035;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close()}catch{}}
   bestEl.textContent = best;
 
   function emptyCells() {
@@ -109,7 +109,7 @@
   }
   function move(dir) {
     if (over) return;
-    const before = JSON.stringify(grid);
+    const before = JSON.stringify(grid);\n    const oldScore=score,oldCombo=combo,oldLast=lastMerge,oldWon=won,oldOver=over;let mergedThisMove=false;\n    const priorCombo=combo;
     for (let i=0; i<4; i++) {
       let line;
       if (dir==='left') line = grid[i].slice();
@@ -147,7 +147,7 @@
     if (Math.max(Math.abs(dx),Math.abs(dy))<25) return;
     move(Math.abs(dx)>Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up'));
   });
-  document.getElementById('newGame').addEventListener('click', start);
+  document.getElementById('newGame').addEventListener('click', start);\n  document.getElementById('undo').addEventListener('click',()=>{if(!undoState)return;grid=undoState.grid;score=undoState.score;combo=undoState.combo;lastMerge=undoState.lastMerge;won=undoState.won;over=undoState.over;undoState=null;comboEl.textContent='↶ 한 수 되돌렸어요';render();});\n  document.getElementById('sound').addEventListener('click',e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊 사운드 ON':'🔇 사운드 OFF';});
   start();
 })();
 </script>
