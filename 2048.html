@@ -68,7 +68,7 @@
   const bestEl = document.getElementById('best');
   const statusEl = document.getElementById('status');
   let grid, score, best = Number(localStorage.getItem('neon2048best') || localStorage.getItem('2048-best') || 0), won, over;
-  let combo=0,lastMerge=0,undoState=null,soundOn=true;
+  let combo=0,lastMerge=0,undoState=null,soundOn=true,lastMerged=[];
   const comboEl=document.getElementById('combo');
   function beep(freq=520){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type='sine';g.gain.value=.035;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close()}catch{}}
   bestEl.textContent = best;
@@ -86,7 +86,7 @@
   }
   function start() {
     grid = Array.from({length:4}, () => [0,0,0,0]);
-    score = 0; won = false; over = false; combo=0; lastMerge=0; undoState=null;
+    score = 0; won = false; over = false; combo=0; lastMerge=0; undoState=null;lastMerged=[];
     statusEl.textContent = ''; comboEl.textContent='';
     addTile(); addTile(); render();
   }
@@ -94,7 +94,7 @@
     boardEl.innerHTML = '';
     grid.flat().forEach(value => {
       const cell = document.createElement('div');
-      cell.className = 'cell ' + (value ? (value <= 2048 ? 'v'+value : 'vhigh') : 'v0');
+      cell.className = 'cell ' + (value ? (value <= 2048 ? 'v'+value : 'vhigh') : 'v0') + (lastMerged.includes(value) ? ' merge-pop' : '');
       cell.textContent = value || '';
       cell.setAttribute('role','gridcell');
       boardEl.appendChild(cell);
@@ -106,7 +106,7 @@
     const vals = line.filter(Boolean), out = [];
     for (let i=0; i<vals.length; i++) {
       if (vals[i] === vals[i+1]) {
-        const merged = vals[i]*2; out.push(merged);
+        const merged = vals[i]*2; out.push(merged);lastMerged.push(merged);
         const now=Date.now(); combo = now-lastMerge<=3000 ? Math.min(combo+1,5) : 1; lastMerge=now;
         const bonus=Math.floor(merged*.25*combo); score += merged+bonus;
         comboEl.textContent='🔥 '+combo+' COMBO!  +'+bonus+' 보너스'; beep(420+combo*90);
@@ -118,7 +118,7 @@
   }
   function move(dir) {
     if (over) return;
-    const before = JSON.stringify(grid);
+    const before = JSON.stringify(grid);lastMerged=[];
     const oldScore=score,oldCombo=combo,oldLast=lastMerge,oldWon=won,oldOver=over;
     for (let i=0; i<4; i++) {
       let line;
