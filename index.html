@@ -55,7 +55,11 @@ function launchGame(file,title){
   frame.src=file;
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function toggleFullscreen(){\n  const screen=document.getElementById("game-screen");\n  if(!document.fullscreenElement){screen.requestFullscreen?.();}else{document.exitFullscreen?.();}\n}\nfunction returnHome(){
+function toggleFullscreen(){
+  const screen=document.getElementById("game-screen");
+  if(!document.fullscreenElement){screen.requestFullscreen?.();}else{document.exitFullscreen?.();}
+}
+function returnHome(){
   const frame=document.getElementById('game-frame');
   frame.src='about:blank';
   document.getElementById('game-screen').style.display='none';
