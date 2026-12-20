@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MY GAME ZONE</title>
+<style>
+:root{color-scheme:dark;--cyan:#55eaff;--purple:#a78bfa}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#214b70 0,#10182d 42%,#070b15 78%);color:#eef8ff;font:16px system-ui,sans-serif}
+header{padding:22px clamp(20px,6vw,80px);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29445f}
+.logo{font-weight:900;letter-spacing:3px;color:var(--cyan)}header span{font-size:12px;color:#91a9c0;letter-spacing:2px}
+main{width:min(1100px,90vw);margin:70px auto}.eyebrow{color:var(--cyan);letter-spacing:4px;font-size:12px;font-weight:800}
+h1{font-size:clamp(42px,8vw,86px);line-height:.98;margin:16px 0;text-transform:uppercase;letter-spacing:-3px}
+.intro{color:#a9bfd2;max-width:560px;line-height:1.7}.section{display:flex;align-items:center;justify-content:space-between;margin:58px 0 20px}.section h2{font-size:15px;letter-spacing:3px}.count{color:#819ab2;font-size:12px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.game{position:relative;overflow:hidden;border:1px solid #31516d;border-radius:20px;padding:25px;background:linear-gradient(145deg,#172d49dd,#0b1425);box-shadow:0 18px 55px #0005;transition:.2s}
+.game:hover{transform:translateY(-5px);border-color:var(--cyan);box-shadow:0 20px 60px #00cfff22}
+.art{height:155px;border-radius:14px;display:grid;place-items:center;font-size:78px;background:radial-gradient(circle,#285777,#101c33 68%);margin-bottom:22px;text-shadow:0 0 30px #47dfff}
+.tag{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:900}h3{font-size:26px;margin:8px 0}.desc{color:#a6b9ca;line-height:1.6;font-size:14px;min-height:45px}
+.play{display:inline-block;margin-top:18px;padding:12px 18px;border-radius:10px;background:linear-gradient(100deg,#27c8e8,#7776ff);color:#06111e;text-decoration:none;font-weight:950;letter-spacing:1px}
+.soon{border-style:dashed;background:#0c1423aa;display:grid;place-items:center;text-align:center;min-height:340px;color:#8ba2b8}.soon strong{display:block;color:#d8e8f5;font-size:19px;margin:12px}
+footer{margin-top:85px;padding:25px 5vw;border-top:1px solid #22374d;color:#70869b;font-size:11px;letter-spacing:2px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){main{margin:45px auto}header{padding:18px 5vw}.section{margin-top:42px}}
+</style>
+</head>
+<body>
+<header><div class="logo">PLAYER ONE</div><span>PERSONAL ARCADE · EST. 2026</span></header>
+<main>
+<div class="eyebrow">WELCOME TO YOUR ARCADE</div>
+<h1>MY GAME<br><span style="color:var(--cyan)">ZONE.</span></h1>
+<p class="intro">A home for games built by me. Pick a game, jump in, and have fun. New adventures will appear here as they are created.</p>
+<div class="section"><h2>GAME LIBRARY</h2><div class="count">01 GAME AVAILABLE</div></div>
+<div class="games">
+<article class="game"><div class="art">🤖⚡</div><div class="tag">ACTION · MECH COMBAT</div><h3>MECH WARS</h3><p class="desc">Choose your mech, battle the CPU, unleash powerful special attacks and conquer the campaign.</p><a class="play" href="./mech-wars.html">▶ PLAY NOW</a></article>
+<article class="game soon"><div><div style="font-size:48px">＋</div><strong>NEXT GAME</strong><span>COMING SOON</span></div></article>
+</div>
+</main>
+<footer><span>BUILT BY PLAYER ONE</span><span>MORE GAMES. MORE FUN.</span></footer>
+</body></html>
