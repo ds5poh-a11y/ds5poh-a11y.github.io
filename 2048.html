@@ -27,7 +27,10 @@
       padding:10px; background:var(--board); border-radius:7px; touch-action:none; }
     .cell { aspect-ratio:1; display:grid; place-items:center; border-radius:5px; background:var(--empty); animation:tile-in .16s ease-out;
       font-size:clamp(24px,7vw,42px); font-weight:800; letter-spacing:-1px; }
-    .v0 { color:transparent; animation:none; }\n    @keyframes tile-in { from { transform:scale(.82); opacity:.45; } to { transform:scale(1); opacity:1; } }\n    .merge-pop { animation:merge-pop .36s cubic-bezier(.2,1.5,.4,1); }\n    @keyframes merge-pop { 0%{transform:scale(.75)} 55%{transform:scale(1.16)} 100%{transform:scale(1)} }
+    .v0 { color:transparent; animation:none; }
+    @keyframes tile-in { from { transform:scale(.82); opacity:.45; } to { transform:scale(1); opacity:1; } }
+    .merge-pop { animation:merge-pop .36s cubic-bezier(.2,1.5,.4,1); }
+    @keyframes merge-pop { 0%{transform:scale(.75)} 55%{transform:scale(1.16)} 100%{transform:scale(1)} }
     .v2 { background:#eee4da; } .v4 { background:#ede0c8; }
     .v8 { background:#f2b179; color:#fff; } .v16 { background:#f59563; color:#fff; }
     .v32 { background:#f67c5f; color:#fff; } .v64 { background:#f65e3b; color:#fff; }
@@ -64,7 +67,10 @@
   const scoreEl = document.getElementById('score');
   const bestEl = document.getElementById('best');
   const statusEl = document.getElementById('status');
-  let grid, score, best = Number(localStorage.getItem('neon2048best') || localStorage.getItem('2048-best') || 0), won, over;\n  let combo=0,lastMerge=0,undoState=null,soundOn=true;\n  const comboEl=document.getElementById('combo');\n  function beep(freq=520){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type='sine';g.gain.value=.035;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close()}catch{}}
+  let grid, score, best = Number(localStorage.getItem('neon2048best') || localStorage.getItem('2048-best') || 0), won, over;
+  let combo=0,lastMerge=0,undoState=null,soundOn=true;
+  const comboEl=document.getElementById('combo');
+  function beep(freq=520){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type='sine';g.gain.value=.035;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close()}catch{}}
   bestEl.textContent = best;
 
   function emptyCells() {
@@ -80,8 +86,8 @@
   }
   function start() {
     grid = Array.from({length:4}, () => [0,0,0,0]);
-    score = 0; won = false; over = false;
-    statusEl.textContent = '';
+    score = 0; won = false; over = false; combo=0; lastMerge=0; undoState=null;
+    statusEl.textContent = ''; comboEl.textContent='';
     addTile(); addTile(); render();
   }
   function render() {
@@ -100,7 +106,10 @@
     const vals = line.filter(Boolean), out = [];
     for (let i=0; i<vals.length; i++) {
       if (vals[i] === vals[i+1]) {
-        const merged = vals[i]*2; out.push(merged); score += merged; i++;
+        const merged = vals[i]*2; out.push(merged);
+        const now=Date.now(); combo = now-lastMerge<=3000 ? Math.min(combo+1,5) : 1; lastMerge=now;
+        const bonus=Math.floor(merged*.25*combo); score += merged+bonus;
+        comboEl.textContent='🔥 '+combo+' COMBO!  +'+bonus+' 보너스'; beep(420+combo*90);
         if (merged === 2048 && !won) { won = true; statusEl.textContent = '축하합니다! 2048을 만들었어요! 🎉'; }
       } else out.push(vals[i]);
     }
@@ -109,7 +118,8 @@
   }
   function move(dir) {
     if (over) return;
-    const before = JSON.stringify(grid);\n    const oldScore=score,oldCombo=combo,oldLast=lastMerge,oldWon=won,oldOver=over;let mergedThisMove=false;\n    const priorCombo=combo;
+    const before = JSON.stringify(grid);
+    const oldScore=score,oldCombo=combo,oldLast=lastMerge,oldWon=won,oldOver=over;
     for (let i=0; i<4; i++) {
       let line;
       if (dir==='left') line = grid[i].slice();
@@ -123,8 +133,9 @@
       else result.forEach((v,j) => { const r = dir==='up' ? j : 3-j; grid[r][i] = v; });
     }
     if (before === JSON.stringify(grid)) return;
+    undoState={grid:JSON.parse(before),score:oldScore,combo:oldCombo,lastMerge:oldLast,won:oldWon,over:oldOver};
     addTile();
-    if (score > best) { best = score; localStorage.setItem('2048-best', best); }
+    if (score > best) { best = score; localStorage.setItem('neon2048best', best); localStorage.setItem('2048-best',best); }
     if (!canMove()) { over = true; statusEl.textContent = '게임 종료! 새 게임을 눌러 다시 도전하세요.'; }
     render();
   }
@@ -147,7 +158,9 @@
     if (Math.max(Math.abs(dx),Math.abs(dy))<25) return;
     move(Math.abs(dx)>Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up'));
   });
-  document.getElementById('newGame').addEventListener('click', start);\n  document.getElementById('undo').addEventListener('click',()=>{if(!undoState)return;grid=undoState.grid;score=undoState.score;combo=undoState.combo;lastMerge=undoState.lastMerge;won=undoState.won;over=undoState.over;undoState=null;comboEl.textContent='↶ 한 수 되돌렸어요';render();});\n  document.getElementById('sound').addEventListener('click',e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊 사운드 ON':'🔇 사운드 OFF';});
+  document.getElementById('newGame').addEventListener('click', start);
+  document.getElementById('undo').addEventListener('click',()=>{if(!undoState)return;grid=undoState.grid;score=undoState.score;combo=undoState.combo;lastMerge=undoState.lastMerge;won=undoState.won;over=undoState.over;undoState=null;comboEl.textContent='↶ 한 수 되돌렸어요';render();});
+  document.getElementById('sound').addEventListener('click',e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊 사운드 ON':'🔇 사운드 OFF';});
   start();
 })();
 </script>
